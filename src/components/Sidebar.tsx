@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { DEFAULT_ROLES, MENU_ITEMS, type ModuleId } from '../types/kdmp';
 import { useAuth } from '../context/AuthContext';
+import logoKdmpImg from '../assets/images/logo_kdmp_emblem_1798780557837.jpg';
 
 const MODULE_ICONS: Record<ModuleId, React.ComponentType<{ className?: string }>> = {
   dashboard: LayoutDashboard,
@@ -52,7 +53,7 @@ export function Sidebar({ activeModule, onSelect, mobileOpen, onCloseMobile, nam
         <div className="flex items-center gap-2.5 min-w-0">
           {!logoError ? (
             <img
-              src="/src/assets/images/logo_kdmp_emblem_1798780557837.jpg"
+              src={logoKdmpImg}
               alt="Logo KIOS KDMP"
               referrerPolicy="no-referrer"
               onError={() => setLogoError(true)}

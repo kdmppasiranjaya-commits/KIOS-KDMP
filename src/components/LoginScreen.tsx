@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { LogIn, ShieldCheck, Store, Users, Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import heroKiosImg from '../assets/images/hero_kios_kdmp_1798780558500.jpg';
+import logoKdmpImg from '../assets/images/logo_kdmp_emblem_1798780557837.jpg';
 
 export function LoginScreen() {
   const { loginWithGoogle, loadingAuth, authError } = useAuth();
@@ -13,7 +15,7 @@ export function LoginScreen() {
       <div className="relative lg:col-span-7 bg-slate-900 overflow-hidden min-h-[280px] lg:min-h-screen flex flex-col justify-end">
         {!heroError ? (
           <img
-            src="/src/assets/images/hero_kios_kdmp_1798780558500.jpg"
+            src={heroKiosImg}
             alt="Suasana modern KIOS KDMP Koperasi Desa Merah Putih"
             referrerPolicy="no-referrer"
             onError={() => setHeroError(true)}
@@ -63,7 +65,7 @@ export function LoginScreen() {
         <div className="flex items-center gap-3">
           {!logoError ? (
             <img
-              src="/src/assets/images/logo_kdmp_emblem_1798780557837.jpg"
+              src={logoKdmpImg}
               alt="Logo KIOS KDMP"
               referrerPolicy="no-referrer"
               onError={() => setLogoError(true)}

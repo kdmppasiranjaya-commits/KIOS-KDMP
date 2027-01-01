@@ -1,5 +1,6 @@
 import { Printer } from 'lucide-react';
 import { formatRupiah, type AnggotaDoc, type PengaturanDoc } from '../types/kdmp';
+import logoKdmpImg from '../assets/images/logo_kdmp_emblem_1798780557837.jpg';
 
 export interface PrintableReceiptItem {
   nama: string;
@@ -157,7 +158,7 @@ export function MemberCardPreview({
         <div className="relative z-10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src="/src/assets/images/logo_kdmp_emblem_1798780557837.jpg"
+              src={logoKdmpImg}
               alt="Logo KDMP"
               referrerPolicy="no-referrer"
               className="w-9 h-9 rounded-full object-cover bg-white p-0.5 shrink-0"

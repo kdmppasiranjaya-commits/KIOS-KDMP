@@ -13,6 +13,7 @@ import {
   type StokDoc,
   type StokMutasiDoc,
 } from '../types/kdmp';
+import gudangBannerImg from '../assets/images/kios_gudang_ilustrasi_1798780559630.jpg';
 
 export function GudangModule() {
   const { profile, hasAnyRole } = useAuth();
@@ -173,7 +174,7 @@ export function GudangModule() {
       <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 min-h-[140px] flex items-end">
         {!imgErr ? (
           <img
-            src="/src/assets/images/kios_gudang_ilustrasi_1798780559630.jpg"
+            src={gudangBannerImg}
             alt="Gudang persediaan KIOS KDMP"
             referrerPolicy="no-referrer"
             onError={() => setImgErr(true)}
