@@ -10,13 +10,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies dan build
-        run: npm install --legacy-peer-deps --no-audit --no-fund && npm run build
+        run: (bun install --frozen-lockfile || bun install) && bun run build
 
       - name: Deploy ke Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
