@@ -1,0 +1,470 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Akun pengguna sistem KIOS KDMP beserta peran hak akses.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "roleId": {
+          "type": "string",
+          "enum": ["super_admin", "ketua", "sekretaris", "bendahara", "kasir", "gudang", "pembelian", "pinjaman", "anggota"]
+        },
+        "anggotaId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["aktif", "nonaktif"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "roleId", "status", "createdAt", "updatedAt"]
+    },
+    "Role": {
+      "title": "Role",
+      "description": "Definisi peran dan daftar modul yang boleh diakses.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["super_admin", "ketua", "sekretaris", "bendahara", "kasir", "gudang", "pembelian", "pinjaman", "anggota"]
+        },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "deskripsi": { "type": "string", "maxLength": 240 },
+        "menus": { "type": "array", "description": "Daftar ID modul (maks 15 item)." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nama", "deskripsi", "menus", "updatedAt"]
+    },
+    "Anggota": {
+      "title": "Anggota",
+      "description": "Data keanggotaan koperasi desa/kelurahan.",
+      "type": "object",
+      "properties": {
+        "nomorAnggota": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[A-Z0-9\\-/]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "nik": { "type": "string", "minLength": 16, "maxLength": 16, "pattern": "^[0-9]{16}$" },
+        "namaLengkap": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tempatLahir": { "type": "string", "maxLength": 80 },
+        "tanggalLahir": { "type": "string", "maxLength": 20 },
+        "jenisKelamin": { "type": "string", "enum": ["L", "P"] },
+        "alamat": { "type": "string", "maxLength": 250 },
+        "noTelepon": { "type": "string", "maxLength": 25 },
+        "email": { "type": "string", "maxLength": 150 },
+        "pekerjaan": { "type": "string", "maxLength": 80 },
+        "tanggalGabung": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["aktif", "nonaktif", "keluar"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nomorAnggota", "nik", "namaLengkap", "jenisKelamin", "alamat", "noTelepon", "tanggalGabung", "status", "createdAt", "updatedAt"]
+    },
+    "KategoriProduk": {
+      "title": "KategoriProduk",
+      "description": "Kategori barang di KIOS KDMP.",
+      "type": "object",
+      "properties": {
+        "kode": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "deskripsi": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kode", "nama", "createdAt"]
+    },
+    "Produk": {
+      "title": "Produk",
+      "description": "Master data barang & harga KIOS KDMP.",
+      "type": "object",
+      "properties": {
+        "kodeBarang": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "kategoriId": { "type": "string", "maxLength": 128 },
+        "kategoriNama": { "type": "string", "maxLength": 80 },
+        "satuan": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "hargaBeli": { "type": "number" },
+        "hargaJual": { "type": "number" },
+        "stokTotal": { "type": "number" },
+        "stokMin": { "type": "number" },
+        "status": { "type": "string", "enum": ["aktif", "nonaktif"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kodeBarang", "nama", "kategoriId", "kategoriNama", "satuan", "hargaBeli", "hargaJual", "stokTotal", "stokMin", "status", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Data pemasok barang koperasi.",
+      "type": "object",
+      "properties": {
+        "kode": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "kontak": { "type": "string", "maxLength": 100 },
+        "noTelepon": { "type": "string", "maxLength": 25 },
+        "email": { "type": "string", "maxLength": 150 },
+        "alamat": { "type": "string", "maxLength": 250 },
+        "status": { "type": "string", "enum": ["aktif", "nonaktif"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kode", "nama", "noTelepon", "alamat", "status", "createdAt"]
+    },
+    "Gudang": {
+      "title": "Gudang",
+      "description": "Lokasi penyimpanan persediaan barang.",
+      "type": "object",
+      "properties": {
+        "kode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "alamat": { "type": "string", "maxLength": 250 },
+        "penanggungJawab": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["aktif", "nonaktif"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kode", "nama", "status", "createdAt"]
+    },
+    "Stok": {
+      "title": "Stok",
+      "description": "Persediaan barang per lokasi gudang.",
+      "type": "object",
+      "properties": {
+        "produkId": { "type": "string", "maxLength": 128 },
+        "produkNama": { "type": "string", "maxLength": 140 },
+        "gudangId": { "type": "string", "maxLength": 128 },
+        "gudangNama": { "type": "string", "maxLength": 100 },
+        "jumlah": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["produkId", "produkNama", "gudangId", "gudangNama", "jumlah", "updatedAt"]
+    },
+    "Pembelian": {
+      "title": "Pembelian",
+      "description": "Header transaksi pembelian barang dari supplier.",
+      "type": "object",
+      "properties": {
+        "nomorFaktur": { "type": "string", "minLength": 3, "maxLength": 50 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierNama": { "type": "string", "maxLength": 120 },
+        "gudangId": { "type": "string", "maxLength": 128 },
+        "tanggal": { "type": "string", "maxLength": 20 },
+        "total": { "type": "number" },
+        "diskon": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "metodeBayar": { "type": "string", "enum": ["tunai", "transfer", "tempo"] },
+        "status": { "type": "string", "enum": ["dipesan", "diterima", "lunas", "batal"] },
+        "catatan": { "type": "string", "maxLength": 250 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nomorFaktur", "supplierId", "supplierNama", "gudangId", "tanggal", "total", "diskon", "grandTotal", "metodeBayar", "status", "createdBy", "createdAt"]
+    },
+    "PembelianDetail": {
+      "title": "PembelianDetail",
+      "description": "Rincian item transaksi pembelian.",
+      "type": "object",
+      "properties": {
+        "pembelianId": { "type": "string", "maxLength": 128 },
+        "produkId": { "type": "string", "maxLength": 128 },
+        "produkNama": { "type": "string", "maxLength": 140 },
+        "qty": { "type": "number" },
+        "hargaSatuan": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pembelianId", "produkId", "produkNama", "qty", "hargaSatuan", "subtotal", "createdBy", "createdAt"]
+    },
+    "Penjualan": {
+      "title": "Penjualan",
+      "description": "Header transaksi penjualan Kasir POS.",
+      "type": "object",
+      "properties": {
+        "nomorStruk": { "type": "string", "minLength": 3, "maxLength": 50 },
+        "tanggal": { "type": "string", "maxLength": 20 },
+        "kasirId": { "type": "string", "maxLength": 128 },
+        "kasirNama": { "type": "string", "maxLength": 120 },
+        "anggotaId": { "type": "string", "maxLength": 128 },
+        "anggotaNama": { "type": "string", "maxLength": 120 },
+        "subtotal": { "type": "number" },
+        "diskon": { "type": "number" },
+        "pajak": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "bayar": { "type": "number" },
+        "kembalian": { "type": "number" },
+        "metodeBayar": { "type": "string", "enum": ["tunai", "qris", "transfer", "simpanan"] },
+        "status": { "type": "string", "enum": ["selesai", "batal"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nomorStruk", "tanggal", "kasirId", "kasirNama", "subtotal", "diskon", "pajak", "grandTotal", "bayar", "kembalian", "metodeBayar", "status", "createdAt"]
+    },
+    "PenjualanDetail": {
+      "title": "PenjualanDetail",
+      "description": "Rincian barang pada transaksi penjualan.",
+      "type": "object",
+      "properties": {
+        "penjualanId": { "type": "string", "maxLength": 128 },
+        "produkId": { "type": "string", "maxLength": 128 },
+        "produkNama": { "type": "string", "maxLength": 140 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "qty": { "type": "number" },
+        "hargaSatuan": { "type": "number" },
+        "diskonItem": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["penjualanId", "produkId", "produkNama", "qty", "hargaSatuan", "diskonItem", "subtotal", "createdBy", "createdAt"]
+    },
+    "Pembayaran": {
+      "title": "Pembayaran",
+      "description": "Catatan pembayaran transaksi penjualan, pembelian, atau angsuran.",
+      "type": "object",
+      "properties": {
+        "referensiTipe": { "type": "string", "enum": ["penjualan", "pembelian", "angsuran", "simpanan"] },
+        "referensiId": { "type": "string", "maxLength": 128 },
+        "nomorReferensi": { "type": "string", "maxLength": 60 },
+        "jumlah": { "type": "number" },
+        "metode": { "type": "string", "enum": ["tunai", "qris", "transfer", "simpanan", "tempo"] },
+        "tanggal": { "type": "string", "maxLength": 20 },
+        "keterangan": { "type": "string", "maxLength": 240 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referensiTipe", "referensiId", "nomorReferensi", "jumlah", "metode", "tanggal", "createdBy", "createdAt"]
+    },
+    "Simpanan": {
+      "title": "Simpanan",
+      "description": "Transaksi simpanan pokok, wajib, dan sukarela anggota.",
+      "type": "object",
+      "properties": {
+        "nomorBukti": { "type": "string", "minLength": 3, "maxLength": 50 },
+        "anggotaId": { "type": "string", "maxLength": 128 },
+        "anggotaNama": { "type": "string", "maxLength": 120 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "jenis": { "type": "string", "enum": ["pokok", "wajib", "sukarela"] },
+        "arah": { "type": "string", "enum": ["setor", "tarik"] },
+        "jumlah": { "type": "number" },
+        "tanggal": { "type": "string", "maxLength": 20 },
+        "keterangan": { "type": "string", "maxLength": 240 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nomorBukti", "anggotaId", "anggotaNama", "jenis", "arah", "jumlah", "tanggal", "createdBy", "createdAt"]
+    },
+    "Pinjaman": {
+      "title": "Pinjaman",
+      "description": "Pengajuan dan realisasi pinjaman anggota koperasi.",
+      "type": "object",
+      "properties": {
+        "nomorPinjaman": { "type": "string", "minLength": 3, "maxLength": 50 },
+        "anggotaId": { "type": "string", "maxLength": 128 },
+        "anggotaNama": { "type": "string", "maxLength": 120 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "jumlahPokok": { "type": "number" },
+        "bungaPersen": { "type": "number" },
+        "tenorBulan": { "type": "number" },
+        "angsuranBulanan": { "type": "number" },
+        "totalKewajiban": { "type": "number" },
+        "sisaPinjaman": { "type": "number" },
+        "keperluan": { "type": "string", "maxLength": 250 },
+        "tanggalPengajuan": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["menunggu", "disetujui", "ditolak", "lunas"] },
+        "disetujuiOleh": { "type": "string", "maxLength": 120 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nomorPinjaman", "anggotaId", "anggotaNama", "jumlahPokok", "bungaPersen", "tenorBulan", "angsuranBulanan", "totalKewajiban", "sisaPinjaman", "keperluan", "tanggalPengajuan", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Angsuran": {
+      "title": "Angsuran",
+      "description": "Catatan pembayaran angsuran pinjaman anggota.",
+      "type": "object",
+      "properties": {
+        "pinjamanId": { "type": "string", "maxLength": 128 },
+        "nomorPinjaman": { "type": "string", "maxLength": 50 },
+        "anggotaId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "angsuranKe": { "type": "number" },
+        "pokok": { "type": "number" },
+        "bunga": { "type": "number" },
+        "totalBayar": { "type": "number" },
+        "sisaSetelahBayar": { "type": "number" },
+        "tanggalBayar": { "type": "string", "maxLength": 20 },
+        "metode": { "type": "string", "enum": ["tunai", "transfer", "simpanan"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pinjamanId", "nomorPinjaman", "anggotaId", "angsuranKe", "pokok", "bunga", "totalBayar", "sisaSetelahBayar", "tanggalBayar", "metode", "createdBy", "createdAt"]
+    },
+    "Kas": {
+      "title": "Kas",
+      "description": "Arus kas masuk dan keluar (kas tunai & bank).",
+      "type": "object",
+      "properties": {
+        "nomorBukti": { "type": "string", "minLength": 3, "maxLength": 50 },
+        "akunTipe": { "type": "string", "enum": ["kas", "bank"] },
+        "arah": { "type": "string", "enum": ["masuk", "keluar"] },
+        "kategori": { "type": "string", "maxLength": 80 },
+        "jumlah": { "type": "number" },
+        "tanggal": { "type": "string", "maxLength": 20 },
+        "keterangan": { "type": "string", "maxLength": 240 },
+        "referensiId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nomorBukti", "akunTipe", "arah", "kategori", "jumlah", "tanggal", "keterangan", "createdBy", "createdAt"]
+    },
+    "AkunAkuntansi": {
+      "title": "AkunAkuntansi",
+      "description": "Daftar akun (Chart of Accounts) koperasi.",
+      "type": "object",
+      "properties": {
+        "kodeAkun": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "namaAkun": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "tipe": { "type": "string", "enum": ["aset", "kewajiban", "modal", "pendapatan", "beban"] },
+        "saldoNormal": { "type": "string", "enum": ["debit", "kredit"] },
+        "saldo": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kodeAkun", "namaAkun", "tipe", "saldoNormal", "saldo", "createdAt"]
+    },
+    "Jurnal": {
+      "title": "Jurnal",
+      "description": "Header jurnal umum akuntansi double-entry.",
+      "type": "object",
+      "properties": {
+        "nomorJurnal": { "type": "string", "minLength": 3, "maxLength": 50 },
+        "tanggal": { "type": "string", "maxLength": 20 },
+        "keterangan": { "type": "string", "maxLength": 240 },
+        "totalDebit": { "type": "number" },
+        "totalKredit": { "type": "number" },
+        "referensiTipe": { "type": "string", "maxLength": 40 },
+        "referensiId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nomorJurnal", "tanggal", "keterangan", "totalDebit", "totalKredit", "createdBy", "createdAt"]
+    },
+    "JurnalDetail": {
+      "title": "JurnalDetail",
+      "description": "Baris rincian debit/kredit jurnal akuntansi.",
+      "type": "object",
+      "properties": {
+        "jurnalId": { "type": "string", "maxLength": 128 },
+        "akunId": { "type": "string", "maxLength": 128 },
+        "kodeAkun": { "type": "string", "maxLength": 20 },
+        "namaAkun": { "type": "string", "maxLength": 100 },
+        "debit": { "type": "number" },
+        "kredit": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jurnalId", "akunId", "kodeAkun", "namaAkun", "debit", "kredit", "createdBy", "createdAt"]
+    },
+    "StokMutasi": {
+      "title": "StokMutasi",
+      "description": "Riwayat pergerakan stok masuk, keluar, mutasi, dan opname.",
+      "type": "object",
+      "properties": {
+        "produkId": { "type": "string", "maxLength": 128 },
+        "produkNama": { "type": "string", "maxLength": 140 },
+        "gudangId": { "type": "string", "maxLength": 128 },
+        "gudangNama": { "type": "string", "maxLength": 100 },
+        "tipe": { "type": "string", "enum": ["masuk", "keluar", "mutasi", "opname"] },
+        "jumlah": { "type": "number" },
+        "stokSebelum": { "type": "number" },
+        "stokSesudah": { "type": "number" },
+        "referensi": { "type": "string", "maxLength": 80 },
+        "keterangan": { "type": "string", "maxLength": 240 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["produkId", "produkNama", "gudangId", "gudangNama", "tipe", "jumlah", "stokSebelum", "stokSesudah", "createdBy", "createdAt"]
+    },
+    "Pengaturan": {
+      "title": "Pengaturan",
+      "description": "Konfigurasi profil koperasi, parameter SHU, dan struk POS.",
+      "type": "object",
+      "properties": {
+        "namaKoperasi": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "badanHukum": { "type": "string", "maxLength": 100 },
+        "alamat": { "type": "string", "maxLength": 250 },
+        "desa": { "type": "string", "maxLength": 80 },
+        "kecamatan": { "type": "string", "maxLength": 80 },
+        "kabupaten": { "type": "string", "maxLength": 80 },
+        "telepon": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 150 },
+        "persenShuJasaUsaha": { "type": "number" },
+        "persenShuJasaModal": { "type": "number" },
+        "persenShuCadangan": { "type": "number" },
+        "pajakPpnPersen": { "type": "number" },
+        "footerStruk": { "type": "string", "maxLength": 200 },
+        "domainKustom": { "type": "string", "maxLength": 150 },
+        "seeded": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["namaKoperasi", "persenShuJasaUsaha", "persenShuJasaModal", "persenShuCadangan", "pajakPpnPersen", "updatedBy", "updatedAt"]
+    },
+    "UndanganAkun": {
+      "title": "UndanganAkun",
+      "description": "Pra-registrasi akun pengguna beserta peran RBAC yang otomatis aktif saat login Google.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "roleId": {
+          "type": "string",
+          "enum": ["super_admin", "ketua", "sekretaris", "bendahara", "kasir", "gudang", "pembelian", "pinjaman", "anggota"]
+        },
+        "anggotaId": { "type": "string", "maxLength": 128 },
+        "catatan": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["menunggu", "terdaftar", "nonaktif"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "roleId", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "LogAktivitas": {
+      "title": "LogAktivitas",
+      "description": "Jejak audit aktivitas pengguna sistem.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userNama": { "type": "string", "maxLength": 120 },
+        "roleId": { "type": "string", "maxLength": 40 },
+        "modul": { "type": "string", "maxLength": 60 },
+        "aksi": { "type": "string", "maxLength": 80 },
+        "detail": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userNama", "roleId", "modul", "aksi", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Akun pengguna & role RBAC" },
+    "/roles/{roleId}": { "schema": { "$ref": "#/entities/Role" }, "description": "Master hak akses 9 peran" },
+    "/anggota/{anggotaId}": { "schema": { "$ref": "#/entities/Anggota" }, "description": "Data anggota koperasi" },
+    "/kategori_produk/{kategoriId}": { "schema": { "$ref": "#/entities/KategoriProduk" }, "description": "Kategori produk kios" },
+    "/produk/{produkId}": { "schema": { "$ref": "#/entities/Produk" }, "description": "Master barang & harga" },
+    "/supplier/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "Data pemasok" },
+    "/gudang/{gudangId}": { "schema": { "$ref": "#/entities/Gudang" }, "description": "Lokasi gudang" },
+    "/stok/{stokId}": { "schema": { "$ref": "#/entities/Stok" }, "description": "Stok per gudang" },
+    "/pembelian/{pembelianId}": { "schema": { "$ref": "#/entities/Pembelian" }, "description": "Header pembelian" },
+    "/pembelian_detail/{detailId}": { "schema": { "$ref": "#/entities/PembelianDetail" }, "description": "Detail item pembelian" },
+    "/penjualan/{penjualanId}": { "schema": { "$ref": "#/entities/Penjualan" }, "description": "Header penjualan POS" },
+    "/penjualan_detail/{detailId}": { "schema": { "$ref": "#/entities/PenjualanDetail" }, "description": "Detail item penjualan" },
+    "/pembayaran/{pembayaranId}": { "schema": { "$ref": "#/entities/Pembayaran" }, "description": "Pembayaran transaksi" },
+    "/simpanan/{simpananId}": { "schema": { "$ref": "#/entities/Simpanan" }, "description": "Transaksi simpanan anggota" },
+    "/pinjaman/{pinjamanId}": { "schema": { "$ref": "#/entities/Pinjaman" }, "description": "Data & status pinjaman" },
+    "/angsuran/{angsuranId}": { "schema": { "$ref": "#/entities/Angsuran" }, "description": "Pembayaran angsuran" },
+    "/kas/{kasId}": { "schema": { "$ref": "#/entities/Kas" }, "description": "Transaksi kas & bank" },
+    "/akun_akuntansi/{akunId}": { "schema": { "$ref": "#/entities/AkunAkuntansi" }, "description": "Chart of Accounts" },
+    "/jurnal/{jurnalId}": { "schema": { "$ref": "#/entities/Jurnal" }, "description": "Header jurnal akuntansi" },
+    "/jurnal_detail/{detailId}": { "schema": { "$ref": "#/entities/JurnalDetail" }, "description": "Rincian debit/kredit jurnal" },
+    "/stok_mutasi/{mutasiId}": { "schema": { "$ref": "#/entities/StokMutasi" }, "description": "Mutasi & stok opname" },
+    "/pengaturan/{configId}": { "schema": { "$ref": "#/entities/Pengaturan" }, "description": "Konfigurasi koperasi" },
+    "/undangan_akun/{emailKey}": { "schema": { "$ref": "#/entities/UndanganAkun" }, "description": "Pra-registrasi akun & peran RBAC" },
+    "/log_aktivitas/{logId}": { "schema": { "$ref": "#/entities/LogAktivitas" }, "description": "Log audit aktivitas" }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "KIOS KDMP - Sistem Informasi Koperasi Terpadu",
+  "description": "Sistem Informasi Koperasi Desa/Kelurahan Merah Putih (KIOS KDMP) terintegrasi: POS kasir, anggota, produk, gudang, pembelian, keuangan, simpanan, pinjaman, laporan SHU, dan RBAC berbasis Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
