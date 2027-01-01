@@ -16,7 +16,7 @@ jobs:
           node-version: 22
 
       - name: Install dependencies dan build
-        run: npm install --no-audit --no-fund && npm run build
+        run: npm install --legacy-peer-deps --no-audit --no-fund && npm run build
 
       - name: Deploy ke Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
