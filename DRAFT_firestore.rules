@@ -445,6 +445,23 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidErdkkDokumen(data) {
+      return data.keys().hasAll(['namaFile', 'sumber', 'ukuranBytes', 'jumlahHalaman', 'jumlahTerdeteksi', 'jumlahDiimpor', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['namaFile', 'sumber', 'driveFileId', 'ukuranBytes', 'jumlahHalaman', 'jumlahTerdeteksi', 'jumlahDiimpor', 'poktan', 'tahun', 'catatan', 'createdBy', 'createdAt'])
+        && isValidString(data.namaFile, 1, 180)
+        && data.sumber in ['file_explorer', 'google_drive']
+        && isOptString(data, 'driveFileId', 128)
+        && isNonNegNumber(data.ukuranBytes)
+        && isNonNegNumber(data.jumlahHalaman)
+        && isNonNegNumber(data.jumlahTerdeteksi)
+        && isNonNegNumber(data.jumlahDiimpor)
+        && isOptString(data, 'poktan', 120)
+        && isOptString(data, 'tahun', 10)
+        && isOptString(data, 'catatan', 250)
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp;
+    }
+
     function isValidLog(data) {
       return data.keys().hasAll(['userId', 'userNama', 'roleId', 'modul', 'aksi', 'detail', 'createdAt'])
         && data.keys().hasOnly(['userId', 'userNama', 'roleId', 'modul', 'aksi', 'detail', 'createdAt'])
@@ -790,6 +807,19 @@ service cloud.firestore {
           (isVerified() && request.auth.token.email.lower() == existing().email && incoming().status == 'terdaftar' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
         );
       allow delete: if isValidId(emailKey) && isSuperAdmin();
+    }
+
+    // =========================================================================
+    // 22c. erdkk_dokumen (Riwayat unggah PDF ERDKK)
+    // =========================================================================
+    match /erdkk_dokumen/{docId} {
+      allow get: if isValidId(docId) && hasRole(['super_admin', 'ketua', 'sekretaris']);
+      allow list: if hasRole(['super_admin', 'ketua', 'sekretaris']);
+      allow create: if isValidId(docId) && hasRole(['super_admin', 'ketua', 'sekretaris']) && isValidErdkkDokumen(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(docId) && isSuperAdmin();
     }
 
     // =========================================================================

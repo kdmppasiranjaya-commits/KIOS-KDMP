@@ -427,6 +427,22 @@ export interface UndanganAkunDoc {
   updatedAt?: unknown;
 }
 
+export interface ErdkkDokumenDoc {
+  id: string;
+  namaFile: string;
+  sumber: 'file_explorer' | 'google_drive';
+  driveFileId?: string;
+  ukuranBytes: number;
+  jumlahHalaman: number;
+  jumlahTerdeteksi: number;
+  jumlahDiimpor: number;
+  poktan?: string;
+  tahun?: string;
+  catatan?: string;
+  createdBy: string;
+  createdAt?: unknown;
+}
+
 export interface LogAktivitasDoc {
   id: string;
   userId: string;

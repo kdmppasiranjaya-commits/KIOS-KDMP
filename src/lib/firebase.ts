@@ -11,6 +11,33 @@ export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
+export const DRIVE_SCOPES = ['https://www.googleapis.com/auth/drive.readonly'];
+
+// Cache token Google Drive hanya di memori (tidak disimpan di localStorage/sessionStorage).
+let cachedDriveAccessToken: string | null = null;
+
+export function getDriveAccessToken(): string | null {
+  return cachedDriveAccessToken;
+}
+
+export function clearDriveAccessToken(): void {
+  cachedDriveAccessToken = null;
+}
+
+export async function connectGoogleDrive(): Promise<string> {
+  const { signInWithPopup } = await import('firebase/auth');
+  const driveProvider = new GoogleAuthProvider();
+  DRIVE_SCOPES.forEach((scope) => driveProvider.addScope(scope));
+  driveProvider.setCustomParameters({ prompt: 'select_account' });
+  const result = await signInWithPopup(auth, driveProvider);
+  const credential = GoogleAuthProvider.credentialFromResult(result);
+  if (!credential?.accessToken) {
+    throw new Error('Token akses Google Drive tidak diterima. Silakan coba lagi.');
+  }
+  cachedDriveAccessToken = credential.accessToken;
+  return cachedDriveAccessToken;
+}
+
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',

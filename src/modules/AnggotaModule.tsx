@@ -7,14 +7,16 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
-import { CreditCard, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { CreditCard, FileText, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { cleanOptionalStrings, listCollection, logAktivitas, where } from '../lib/kdmpData';
+import { formatFileSize } from '../lib/erdkkPdf';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 import { Modal } from '../components/Modal';
 import { MemberCardPreview } from '../components/PrintViews';
-import { todayISO, type AnggotaDoc, type PengaturanDoc } from '../types/kdmp';
+import { ErdkkUploadModal } from './ErdkkUploadModal';
+import { todayISO, type AnggotaDoc, type ErdkkDokumenDoc, type PengaturanDoc } from '../types/kdmp';
 
 export function AnggotaModule({ pengaturan }: { pengaturan: PengaturanDoc | null }) {
   const { profile, hasAnyRole } = useAuth();
@@ -23,12 +25,15 @@ export function AnggotaModule({ pengaturan }: { pengaturan: PengaturanDoc | null
   const canManage = hasAnyRole(['super_admin', 'sekretaris', 'ketua']);
   const isAnggotaOnly = profile?.roleId === 'anggota';
 
+  const [tab, setTab] = useState<'anggota' | 'erdkk'>('anggota');
   const [rows, setRows] = useState<AnggotaDoc[]>([]);
+  const [erdkkDocs, setErdkkDocs] = useState<ErdkkDokumenDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'semua' | 'aktif' | 'nonaktif' | 'keluar'>('semua');
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [erdkkModalOpen, setErdkkModalOpen] = useState(false);
   const [editing, setEditing] = useState<AnggotaDoc | null>(null);
   const [cardTarget, setCardTarget] = useState<AnggotaDoc | null>(null);
   const [saving, setSaving] = useState(false);
@@ -55,16 +60,21 @@ export function AnggotaModule({ pengaturan }: { pengaturan: PengaturanDoc | null
     try {
       const data = isAnggotaOnly
         ? await listCollection<AnggotaDoc>('anggota', [where('userId', '==', profile.uid)], 10)
-        : await listCollection<AnggotaDoc>('anggota', [], 150);
+        : await listCollection<AnggotaDoc>('anggota', [], 500);
       data.sort((a, b) => a.nomorAnggota.localeCompare(b.nomorAnggota));
       setRows(data);
+
+      if (canManage) {
+        const docs = await listCollection<ErdkkDokumenDoc>('erdkk_dokumen', [], 50).catch(() => [] as ErdkkDokumenDoc[]);
+        setErdkkDocs(docs.reverse());
+      }
     } catch (err) {
       console.error(err);
       showToast('Gagal memuat data anggota.', 'error');
     } finally {
       setLoading(false);
     }
-  }, [isAnggotaOnly, profile, showToast]);
+  }, [canManage, isAnggotaOnly, profile, showToast]);
 
   useEffect(() => {
     void loadData();
@@ -181,6 +191,21 @@ export function AnggotaModule({ pengaturan }: { pengaturan: PengaturanDoc | null
     }
   };
 
+  const handleDeleteErdkkDoc = async (docItem: ErdkkDokumenDoc) => {
+    if (!profile || profile.roleId !== 'super_admin') return;
+    try {
+      await deleteDoc(doc(db, 'erdkk_dokumen', docItem.id)).catch((err) =>
+        handleFirestoreError(err, OperationType.DELETE, `erdkk_dokumen/${docItem.id}`),
+      );
+      await logAktivitas(profile, 'Anggota', 'Hapus Riwayat ERDKK', docItem.namaFile);
+      showToast('Riwayat dokumen ERDKK dihapus.', 'success');
+      await loadData();
+    } catch (err) {
+      console.error(err);
+      showToast('Gagal menghapus riwayat dokumen.', 'error');
+    }
+  };
+
   const filtered = rows.filter((r) => {
     const matchStatus = statusFilter === 'semua' || r.status === statusFilter;
     const q = search.trim().toLowerCase();
@@ -202,45 +227,143 @@ export function AnggotaModule({ pengaturan }: { pengaturan: PengaturanDoc | null
           </p>
         </div>
         {canManage && (
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            Tambah Anggota
-          </button>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setErdkkModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Upload className="w-4 h-4 text-red-700" />
+              Upload Data ERDKK (PDF)
+            </button>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              Tambah Anggota
+            </button>
+          </div>
         )}
       </div>
 
-      {!isAnggotaOnly && (
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama, nomor anggota, atau NIK..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
-            />
-          </div>
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
-            {(['semua', 'aktif', 'nonaktif', 'keluar'] as const).map((st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setStatusFilter(st)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors cursor-pointer whitespace-nowrap ${
-                  statusFilter === st ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {st}
-              </button>
-            ))}
-          </div>
+      {canManage && (
+        <div className="inline-flex p-1 bg-slate-100 rounded-lg">
+          <button
+            type="button"
+            onClick={() => setTab('anggota')}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap ${
+              tab === 'anggota' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+            }`}
+          >
+            Daftar Anggota ({rows.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('erdkk')}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap ${
+              tab === 'erdkk' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+            }`}
+          >
+            Riwayat Upload ERDKK ({erdkkDocs.length})
+          </button>
         </div>
       )}
+
+      {tab === 'erdkk' && canManage ? (
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-600">
+                  <th className="py-3 px-5">Nama File PDF</th>
+                  <th className="py-3 px-4">Sumber</th>
+                  <th className="py-3 px-4">Poktan / Tahun</th>
+                  <th className="py-3 px-4">Ukuran &amp; Hal.</th>
+                  <th className="py-3 px-4">Hasil Impor</th>
+                  <th className="py-3 px-5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-[13px]">
+                {erdkkDocs.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 text-center text-xs text-slate-500">
+                      Belum ada dokumen PDF ERDKK yang diunggah. Klik &ldquo;Upload Data ERDKK (PDF)&rdquo; untuk memulai.
+                    </td>
+                  </tr>
+                ) : (
+                  erdkkDocs.map((d) => (
+                    <tr key={d.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="py-3 px-5">
+                        <div className="flex items-center gap-2 font-semibold text-slate-900">
+                          <FileText className="w-4 h-4 text-red-700 shrink-0" />
+                          <span className="truncate max-w-[260px]">{d.namaFile}</span>
+                        </div>
+                        {d.catatan && <div className="text-[11px] text-slate-500 mt-0.5 pl-6">{d.catatan}</div>}
+                      </td>
+                      <td className="py-3 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">
+                        {d.sumber === 'google_drive' ? 'Google Drive' : 'File Explorer'}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-slate-600">
+                        {d.poktan || '-'}{d.tahun ? ` · ${d.tahun}` : ''}
+                      </td>
+                      <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
+                        {formatFileSize(d.ukuranBytes)} · {d.jumlahHalaman} hal
+                      </td>
+                      <td className="py-3 px-4 text-xs whitespace-nowrap">
+                        <span className="font-semibold text-emerald-700">{d.jumlahDiimpor} diimpor</span>
+                        <span className="text-slate-400"> / {d.jumlahTerdeteksi} terdeteksi</span>
+                      </td>
+                      <td className="py-3 px-5 text-right whitespace-nowrap">
+                        {profile?.roleId === 'super_admin' && (
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteErdkkDoc(d)}
+                            title="Hapus riwayat"
+                            className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-md cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <>
+          {!isAnggotaOnly && (
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="relative flex-1 max-w-sm">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Cari nama, nomor anggota, atau NIK..."
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
+                />
+              </div>
+              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+                {(['semua', 'aktif', 'nonaktif', 'keluar'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors cursor-pointer whitespace-nowrap ${
+                      statusFilter === st ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
@@ -338,6 +461,8 @@ export function AnggotaModule({ pengaturan }: { pengaturan: PengaturanDoc | null
           </table>
         </div>
       </div>
+        </>
+      )}
 
       {/* Add/Edit Modal */}
       <Modal
@@ -479,6 +604,14 @@ export function AnggotaModule({ pengaturan }: { pengaturan: PengaturanDoc | null
       >
         {cardTarget && <MemberCardPreview anggota={cardTarget} pengaturan={pengaturan} />}
       </Modal>
+
+      <ErdkkUploadModal
+        open={erdkkModalOpen}
+        onClose={() => setErdkkModalOpen(false)}
+        existingAnggota={rows}
+        pengaturan={pengaturan}
+        onImported={loadData}
+      />
     </div>
   );
 }

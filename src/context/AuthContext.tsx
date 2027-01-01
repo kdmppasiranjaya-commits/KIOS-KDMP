@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { auth, db, googleProvider, testConnection } from '../lib/firebase';
+import { auth, clearDriveAccessToken, db, googleProvider, testConnection } from '../lib/firebase';
 import {
   BOOTSTRAPPED_ADMIN_EMAIL,
   DEFAULT_ROLES,
@@ -130,6 +130,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setAuthError('Gagal memuat profil akun dari database. Pastikan aturan keamanan Firebase aktif.');
         }
       } else {
+        clearDriveAccessToken();
         setProfile(null);
         setAllowedMenus([]);
       }
@@ -155,6 +156,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     await signOut(auth);
+    clearDriveAccessToken();
     setProfile(null);
     setAllowedMenus([]);
   }, []);

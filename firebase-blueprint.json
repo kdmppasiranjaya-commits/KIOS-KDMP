@@ -425,6 +425,26 @@
       },
       "required": ["email", "displayName", "roleId", "status", "createdBy", "createdAt", "updatedAt"]
     },
+    "ErdkkDokumen": {
+      "title": "ErdkkDokumen",
+      "description": "Metadata dokumen PDF ERDKK yang diunggah melalui File Explorer atau Google Drive.",
+      "type": "object",
+      "properties": {
+        "namaFile": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "sumber": { "type": "string", "enum": ["file_explorer", "google_drive"] },
+        "driveFileId": { "type": "string", "maxLength": 128 },
+        "ukuranBytes": { "type": "number" },
+        "jumlahHalaman": { "type": "number" },
+        "jumlahTerdeteksi": { "type": "number" },
+        "jumlahDiimpor": { "type": "number" },
+        "poktan": { "type": "string", "maxLength": 120 },
+        "tahun": { "type": "string", "maxLength": 10 },
+        "catatan": { "type": "string", "maxLength": 250 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["namaFile", "sumber", "ukuranBytes", "jumlahHalaman", "jumlahTerdeteksi", "jumlahDiimpor", "createdBy", "createdAt"]
+    },
     "LogAktivitas": {
       "title": "LogAktivitas",
       "description": "Jejak audit aktivitas pengguna sistem.",
@@ -465,6 +485,7 @@
     "/stok_mutasi/{mutasiId}": { "schema": { "$ref": "#/entities/StokMutasi" }, "description": "Mutasi & stok opname" },
     "/pengaturan/{configId}": { "schema": { "$ref": "#/entities/Pengaturan" }, "description": "Konfigurasi koperasi" },
     "/undangan_akun/{emailKey}": { "schema": { "$ref": "#/entities/UndanganAkun" }, "description": "Pra-registrasi akun & peran RBAC" },
+    "/erdkk_dokumen/{docId}": { "schema": { "$ref": "#/entities/ErdkkDokumen" }, "description": "Riwayat dokumen PDF ERDKK yang diunggah" },
     "/log_aktivitas/{logId}": { "schema": { "$ref": "#/entities/LogAktivitas" }, "description": "Log audit aktivitas" }
   }
 }
